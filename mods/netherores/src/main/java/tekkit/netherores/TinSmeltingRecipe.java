@@ -1,5 +1,7 @@
 package tekkit.netherores;
 
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.Level;
 
 /** Smelts into whatever tin ore another mod supplies. Which one is only known after recipes have loaded. */
@@ -44,6 +47,11 @@ public class TinSmeltingRecipe extends SmeltingRecipe {
 	@Override
 	protected ItemStackTemplate result() {
 		return Tin.ore().map(ItemStackTemplate::new).orElse(super.result());
+	}
+
+	@Override
+	public List<RecipeDisplay> display() {
+		return Tin.ore().isPresent() ? super.display() : List.of();
 	}
 
 	@Override
