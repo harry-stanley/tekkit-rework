@@ -73,7 +73,7 @@ Lapis is much rarer than its numbers suggest. A vein this small usually misses e
 
 | Then | Now | Why |
 |---|---|---|
-| One block with 8 variants | 8 blocks | Minecraft no longer has numbered variants |
+| One block with 8 variants | 7 blocks | Minecraft no longer has numbered variants |
 | Nether Gold Ore | Left out | Minecraft has its own nether gold ore. That one is not dangerous and drops nuggets |
 | Copper needs another mod | Copper always works | Minecraft has copper now |
 | Tin smelts into the first tin ore registered | Any item in `c:ores/tin`: the shortest name, then the first in the alphabet | The order mods load in can change. This picks `tin_ore`, not `deepslate_tin_ore` |

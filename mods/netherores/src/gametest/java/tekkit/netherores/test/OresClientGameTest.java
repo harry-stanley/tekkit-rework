@@ -1,8 +1,16 @@
 package tekkit.netherores.test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -96,21 +104,38 @@ public class OresClientGameTest implements FabricClientGameTest {
 
 	/** The marks are Minecraft's own ore textures with the stone made see-through. This fails if a new version repaints the stone. */
 	private static void stoneIsHidden(ClientGameTestContext context) {
-		for (NetherOre ore : NetherOre.values()) {
-			String texture = ore == NetherOre.TIN ? "gold_ore_as_tin_in_netherrack" : ore.name().toLowerCase(Locale.ROOT) + "_ore_in_netherrack";
-			SpriteId id = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.withDefaultNamespace("block/" + texture));
-			int hidden = context.computeOnClient(client -> {
-				SpriteContents contents = client.getAtlasManager().get(id).contents();
-				int count = 0;
+		context.runOnClient(client -> {
+			Set<Integer> stone = Arrays.stream(pixels(client, "stone")).boxed().collect(Collectors.toSet());
 
-				for (int i = 0; i < 256; i++) {
-					count += contents.isTransparent(0, i % 16, i / 16) ? 1 : 0;
+			for (NetherOre ore : NetherOre.values()) {
+				String original = ore == NetherOre.TIN ? "gold_ore" : ore.name().toLowerCase(Locale.ROOT) + "_ore";
+				String ours = original + (ore == NetherOre.TIN ? "_as_tin_in_netherrack" : "_in_netherrack");
+				SpriteContents marks = client.getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, block(ours))).contents();
+				check(marks.name().equals(block(ours)), ore + " has no texture");
+				int[] pixels = pixels(client, original);
+				int hidden = 0;
+
+				for (int i = 0; i < pixels.length; i++) {
+					boolean transparent = marks.isTransparent(0, i % 16, i / 16);
+					check(transparent == stone.contains(pixels[i]), ore + " is wrong at pixel " + i % 16 + ", " + i / 16);
+					hidden += transparent ? 1 : 0;
 				}
 
-				return count;
-			});
-			check(hidden > 128 && hidden < 240, ore + " hides " + hidden + " of 256 pixels");
+				check(hidden > 128, ore + " hides only " + hidden + " pixels");
+			}
+		});
+	}
+
+	private static int[] pixels(Minecraft client, String texture) {
+		try (InputStream file = client.getResourceManager().open(block(texture).withPath(path -> "textures/" + path + ".png")); NativeImage image = NativeImage.read(file)) {
+			return image.getPixels();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
+	}
+
+	private static Identifier block(String texture) {
+		return Identifier.withDefaultNamespace("block/" + texture);
 	}
 
 	/** Holds the mouse button until the ore breaks, then waits for the item to be picked up. */
