@@ -6,7 +6,7 @@
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["tekkit.netherores.test.OresGameTest"],
-		"fabric-client-gametest": ["tekkit.netherores.test.OresClientGameTest"]
+		"fabric-gametest": ["tekkit.netherores.test.OresGameTest", "tekkit.netherores.test.DangerGameTest"],
+		"fabric-client-gametest": ["tekkit.netherores.test.OresClientGameTest", "tekkit.netherores.test.DangerClientGameTest"]
 	}
 }

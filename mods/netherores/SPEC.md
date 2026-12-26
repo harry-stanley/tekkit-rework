@@ -73,6 +73,8 @@ Height is where a vein starts, spread evenly. Its blocks can land a few above or
 |---|---|---|
 | One block with 8 variants | 8 blocks | Minecraft no longer has numbered variants |
 | Copper needs another mod | Copper always works | Minecraft has copper now |
+| Explosion settings in a config file | Game rules `netherores:explosion_power` (1 to 100) and `netherores:arming_tries` (0 to 100, 0 for no explosions) | They are saved with the world and can be changed while playing |
+| Blocks broken by the blast drop 30% of the time | 50% at power 2, less at higher power | Today's rule for every explosion |
 | Recipe settings | Recipe data files | Packs can switch them off without our code |
 | Textures | New ones | See [SOURCE.md](SOURCE.md) |
 | With furnace recipes off, tin still smelted but lost its pickaxe level | Tin works like the others | Two lines were swapped in the original |
