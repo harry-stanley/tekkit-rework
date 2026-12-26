@@ -1,11 +1,16 @@
 package tekkit.netherores.test;
 
+import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -39,6 +44,8 @@ public class OresClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		stoneIsHidden(context);
+
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			TestServerContext server = singleplayer.getServer();
 			BlockPos feet = context.computeOnClient(client -> client.player.blockPosition());
@@ -84,6 +91,25 @@ public class OresClientGameTest implements FabricClientGameTest {
 
 			mineOne(context, singleplayer, feet);
 			smeltOne(context, singleplayer, feet);
+		}
+	}
+
+	/** The marks are Minecraft's own ore textures with the stone made see-through. This fails if a new version repaints the stone. */
+	private static void stoneIsHidden(ClientGameTestContext context) {
+		for (NetherOre ore : NetherOre.values()) {
+			String texture = ore == NetherOre.TIN ? "gold_ore_as_tin_in_netherrack" : ore.name().toLowerCase(Locale.ROOT) + "_ore_in_netherrack";
+			SpriteId id = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.withDefaultNamespace("block/" + texture));
+			int hidden = context.computeOnClient(client -> {
+				SpriteContents contents = client.getAtlasManager().get(id).contents();
+				int count = 0;
+
+				for (int i = 0; i < 256; i++) {
+					count += contents.isTransparent(0, i % 16, i / 16) ? 1 : 0;
+				}
+
+				return count;
+			});
+			check(hidden > 128 && hidden < 240, ore + " hides " + hidden + " of 256 pixels");
 		}
 	}
 

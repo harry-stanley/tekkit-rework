@@ -1,0 +1,29 @@
+{
+	"sources": [
+		{
+			"type": "minecraft:paletted_permutations",
+			"palette_key": "netherores:ore",
+			"permutations": {
+				"in_netherrack": "netherores:ore_in_netherrack"
+			},
+			"textures": [
+				"minecraft:block/coal_ore",
+				"minecraft:block/diamond_ore",
+				"minecraft:block/iron_ore",
+				"minecraft:block/lapis_ore",
+				"minecraft:block/redstone_ore",
+				"minecraft:block/copper_ore"
+			]
+		},
+		{
+			"type": "minecraft:paletted_permutations",
+			"palette_key": "netherores:ore",
+			"permutations": {
+				"as_tin_in_netherrack": "netherores:tin_in_netherrack"
+			},
+			"textures": [
+				"minecraft:block/gold_ore"
+			]
+		}
+	]
+}

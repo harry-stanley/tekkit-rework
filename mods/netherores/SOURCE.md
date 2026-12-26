@@ -12,7 +12,7 @@
 ## What may be used
 
 - **Code: yes**, under MIT.
-- **Textures: no.** They are not the authors' to license. The background is Mojang's 1.2.5 netherrack, pixel for pixel, and most of the ore shapes follow Mojang's ore textures. We draw our own ore marks and lay them over the game's own netherrack texture, which is referenced and never copied.
+- **Textures: no.** They are not the authors' to license. The background is Mojang's 1.2.5 netherrack, pixel for pixel, and most of the ore shapes follow Mojang's ore textures. We use none of them, and no copies of Mojang's either. The game builds our textures from its own when it starts: it takes today's ore textures, makes the stone see-through, and lays them over its own netherrack. This mod holds only the lists of colours to change, in `textures/palettes`. Tin has no texture in Minecraft, so it is the gold ore in silver.
 
 ## Existing modern versions
 

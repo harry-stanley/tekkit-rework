@@ -3,7 +3,7 @@
 The eight blocks can be placed, mined and smelted.
 
 - Mod id and package: `netherores`, `tekkit.netherores`. Block ids: `nether_coal_ore`, `nether_diamond_ore` and so on.
-- Blocks, items, names, a creative tab entry, and our own ore marks over the game's netherrack texture.
+- Blocks, items, names, a creative tab entry, and the game's own ore marks over its netherrack texture.
 - Drops, pickaxe levels and hardness.
 - Smelting for every ore except tin.
 - Tags: not in the ordinary ore tags such as `c:ores/iron`, so other mods' machines don't give the wrong amount.
