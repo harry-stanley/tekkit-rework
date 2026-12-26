@@ -8,6 +8,9 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -18,6 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import tekkit.netherores.NetherOre;
 import tekkit.netherores.NetherOreBlock;
 
 /** Goes to the Nether, finds a place with many ores in sight and looks at them. */
@@ -35,6 +39,7 @@ public class GenerationClientGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			var server = singleplayer.getServer();
+			server.runOnServer(minecraft -> assertNoTin(minecraft.getLevel(Level.NETHER)));
 			View view = server.computeOnServer(minecraft -> findView(minecraft.getLevel(Level.NETHER)));
 
 			if (view.kinds() < 3) {
@@ -57,15 +62,27 @@ public class GenerationClientGameTest implements FabricClientGameTest {
 		}
 	}
 
+	/** No mod supplies tin here, unlike on the game test server. */
+	private static void assertNoTin(ServerLevel nether) {
+		int tin = 0;
+		int copper = 0;
+
+		for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, CHUNKS * 16 - 1, 127, CHUNKS * 16 - 1)) {
+			tin += nether.getBlockState(pos).is(NetherOre.TIN.block()) ? 1 : 0;
+			copper += nether.getBlockState(pos).is(NetherOre.COPPER.block()) ? 1 : 0;
+		}
+
+		SingleRecipeInput input = new SingleRecipeInput(new ItemStack(NetherOre.TIN));
+		boolean smelts = nether.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, nether).isPresent();
+
+		if (tin > 0 || copper == 0 || smelts) {
+			throw new AssertionError("Without tin from another mod, nether tin should not generate or smelt. Tin: " + tin + ", copper: " + copper + ", smelts: " + smelts);
+		}
+	}
+
 	private static View findView(ServerLevel nether) {
 		List<BlockPos> ores = new ArrayList<>();
 		List<BlockPos> eyes = new ArrayList<>();
-
-		for (int x = 0; x < CHUNKS; x++) {
-			for (int z = 0; z < CHUNKS; z++) {
-				nether.getChunk(x, z);
-			}
-		}
 
 		for (BlockPos pos : BlockPos.betweenClosed(1, 32, 1, CHUNKS * 16 - 2, 110, CHUNKS * 16 - 2)) {
 			if (nether.getBlockState(pos).getBlock() instanceof NetherOreBlock) {

@@ -50,7 +50,8 @@ public class GenerationGameTest {
 			new Veins(NetherOre.IRON, 8, 15.28, 95),
 			new Veins(NetherOre.LAPIS, 6, 0.46, 127),
 			new Veins(NetherOre.REDSTONE, 8, 6.78, 95),
-			new Veins(NetherOre.COPPER, 8, 15.28, 95));
+			new Veins(NetherOre.COPPER, 8, 15.28, 95),
+			new Veins(NetherOre.TIN, 8, 15.28, 95));
 
 	/** Caves and other blocks leave less room for ores, so this only expects ores where there was netherrack. */
 	@GameTest(maxTicks = 400)
@@ -78,10 +79,6 @@ public class GenerationGameTest {
 			for (int y = veins.top() + 3; y < HEIGHT; y++) {
 				helper.assertValueEqual(found[y], 0, veins.ore() + " at height " + y);
 			}
-		}
-
-		for (int y = 0; y < HEIGHT; y++) {
-			helper.assertValueEqual(ores[NetherOre.TIN.ordinal()][y], 0, "tin at height " + y);
 		}
 
 		helper.succeed();

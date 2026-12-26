@@ -47,9 +47,9 @@ public enum NetherOre implements ItemLike {
 		return item;
 	}
 
-	/** Adds the ore's veins, from the data file with the ore's name, to every biome of the Nether. */
+	/** Adds the ore's veins, from the data file with the ore's name, to every biome of the Nether. Tin needs another mod's tin. */
 	void generate() {
-		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_DECORATION,
+		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether().and(biome -> this != TIN || Tin.ore().isPresent()), GenerationStep.Decoration.UNDERGROUND_DECORATION,
 				ResourceKey.create(Registries.PLACED_FEATURE, key.identifier()));
 	}
 

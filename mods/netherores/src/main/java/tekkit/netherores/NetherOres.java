@@ -1,5 +1,7 @@
 package tekkit.netherores;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
@@ -33,12 +35,10 @@ public class NetherOres implements ModInitializer {
 	public void onInitialize() {
 		for (NetherOre ore : NetherOre.values()) {
 			ore.register();
-
-			// Tin waits until another mod supplies tin.
-			if (ore != NetherOre.TIN) {
-				ore.generate();
-			}
+			ore.generate();
 		}
+
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("tin_smelting"), TinSmeltingRecipe.SERIALIZER);
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
 				.register(output -> output.insertAfter(Items.NETHER_QUARTZ_ORE, NetherOre.values()));

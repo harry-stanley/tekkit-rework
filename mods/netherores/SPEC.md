@@ -75,6 +75,7 @@ Lapis is much rarer than its numbers suggest. A vein this small usually misses e
 |---|---|---|
 | One block with 8 variants | 8 blocks | Minecraft no longer has numbered variants |
 | Copper needs another mod | Copper always works | Minecraft has copper now |
+| Tin smelts into the first tin ore registered | Any item in `c:ores/tin`: the shortest name, then the first in the alphabet | The order mods load in can change. This picks `tin_ore`, not `deepslate_tin_ore` |
 | Explosion settings in a config file | Game rules `netherores:explosion_power` (1 to 10) and `netherores:arming_tries` (0 to 100, 0 for no explosions) | They are saved with the world and can be changed while playing |
 | Blocks broken by the blast drop 30% of the time | 50% at power 2, less at higher power | Today's rule for every explosion |
 | An armed ore moved by a piston probably never exploded | Its fuse starts again | It would smoke for ever |

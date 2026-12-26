@@ -1,0 +1,15 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:tags_populated",
+			"registry": "minecraft:item",
+			"values": [
+				"c:ores/tin"
+			]
+		}
+	],
+	"type": "netherores:tin_smelting",
+	"category": "blocks",
+	"cookingtime": 200,
+	"ingredient": "netherores:nether_tin_ore"
+}
