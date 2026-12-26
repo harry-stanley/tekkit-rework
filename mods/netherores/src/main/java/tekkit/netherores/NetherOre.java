@@ -13,9 +13,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.MapColor;
 
-/** The eight ores. Pickaxe levels, drops and smelting are data files. */
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+
+/** The eight ores. Pickaxe levels, drops, smelting and veins are data files. */
 public enum NetherOre implements ItemLike {
 	COAL, DIAMOND, GOLD, IRON, LAPIS, REDSTONE, COPPER, TIN;
 
@@ -41,6 +45,12 @@ public enum NetherOre implements ItemLike {
 	@Override
 	public Item asItem() {
 		return item;
+	}
+
+	/** Adds the ore's veins, from the data file with the ore's name, to every biome of the Nether. */
+	void generate() {
+		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_DECORATION,
+				ResourceKey.create(Registries.PLACED_FEATURE, key.identifier()));
 	}
 
 	void register() {

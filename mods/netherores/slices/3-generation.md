@@ -9,4 +9,4 @@ The ores appear in the Nether, except tin.
 
 **Client tests:** a Nether view with ores in sight.
 
-**To settle:** today's Nether has basalt and soul sand areas with less netherrack, so they will have fewer ores. Proposed: accept it.
+Basalt and soul sand areas have less netherrack, so they have fewer ores.

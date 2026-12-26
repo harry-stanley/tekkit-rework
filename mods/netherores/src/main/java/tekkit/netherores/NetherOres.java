@@ -33,6 +33,11 @@ public class NetherOres implements ModInitializer {
 	public void onInitialize() {
 		for (NetherOre ore : NetherOre.values()) {
 			ore.register();
+
+			// Tin waits until another mod supplies tin.
+			if (ore != NetherOre.TIN) {
+				ore.generate();
+			}
 		}
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
