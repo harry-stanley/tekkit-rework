@@ -18,6 +18,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -106,14 +107,39 @@ public class OresGameTest {
 	}
 
 	@GameTest
-	public void hardnessBlastResistanceAndLight(GameTestHelper helper) {
+	public void hardnessBlastResistanceSoundAndLight(GameTestHelper helper) {
 		for (NetherOre ore : NetherOre.values()) {
 			helper.setBlock(ORE, ore.block());
 			var state = helper.getBlockState(ORE);
 			helper.assertValueEqual(state.getDestroySpeed(helper.getLevel(), helper.absolutePos(ORE)), 5.0F, ore + " hardness");
 			helper.assertValueEqual(ore.block().getExplosionResistance(), 0.6F, ore + " blast resistance");
+			helper.assertTrue(state.getSoundsAsHolder(helper.getLevel()).orElseThrow().is(BlockSoundSets.STONE), ore + " should sound like stone");
 			helper.assertValueEqual(state.getLightEmission(), 0, ore + " light");
 			helper.assertTrue(state.is(BlockTags.MINEABLE_WITH_PICKAXE), ore + " should be mined with a pickaxe");
+		}
+
+		helper.succeed();
+	}
+
+	/** Minecraft lists solid blocks by name, so a block left off is see-through from inside and does not suffocate. */
+	@GameTest
+	public void solidLikeNetherrack(GameTestHelper helper) {
+		for (NetherOre ore : NetherOre.values()) {
+			helper.setBlock(ORE, ore.block());
+			var state = helper.getBlockState(ORE);
+			helper.assertTrue(state.isSuffocating(helper.getLevel(), helper.absolutePos(ORE)), ore + " should suffocate");
+			helper.assertTrue(state.is(BlockTags.BLOCKS_MOTION_NO_LEAVES), ore + " should block motion");
+		}
+
+		helper.succeed();
+	}
+
+	/** Other mods' machines would give the wrong amount if they took these for the ordinary ores. */
+	@GameTest
+	public void notTheOrdinaryOres(GameTestHelper helper) {
+		for (NetherOre ore : NetherOre.values()) {
+			new ItemStack(ore).tags().forEach(tag -> helper.assertFalse(tag.location().getPath().contains("ores"), ore + " should not be in " + tag.location()));
+			ore.block().defaultBlockState().tags().forEach(tag -> helper.assertFalse(tag.location().getPath().contains("ores"), ore + " should not be in " + tag.location()));
 		}
 
 		helper.succeed();

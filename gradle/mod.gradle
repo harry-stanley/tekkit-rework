@@ -40,6 +40,11 @@ processResources {
 	}
 }
 
+// Every ported mod must ship its licence.
+if (projectDir.parentFile.name == 'mods' && !file('LICENSE').exists()) {
+	throw new GradleException("${projectDir} has no LICENSE file")
+}
+
 jar {
 	from 'LICENSE'
 }
