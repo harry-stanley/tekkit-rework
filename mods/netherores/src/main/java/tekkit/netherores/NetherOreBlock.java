@@ -49,6 +49,17 @@ public class NetherOreBlock extends Block {
 		angerPigmen(level, player, pos);
 	}
 
+	/** Starts the fuse however the ore came to be armed here: by another ore, a piston or a command. */
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+
+		if (state.getValue(ARMED)) {
+			// Does nothing if a fuse is already burning here.
+			level.scheduleTick(pos, this, FUSE_TICKS);
+		}
+	}
+
 	/** Called when the ore is gone for any reason, but not when it only becomes armed. */
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
@@ -113,7 +124,6 @@ public class NetherOreBlock extends Block {
 
 			if (state.getBlock() instanceof NetherOreBlock) {
 				level.setBlockAndUpdate(pos, state.setValue(ARMED, true));
-				level.scheduleTick(pos, state.getBlock(), FUSE_TICKS);
 				level.playSound(null, removed, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
 				return;
 			}

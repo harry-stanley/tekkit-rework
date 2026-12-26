@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.phys.Vec3;
 
@@ -176,9 +178,25 @@ public class DangerGameTest {
 			helper.assertBlockProperty(corner, NetherOreBlock.ARMED, true);
 			helper.assertBlockPresent(Blocks.DIRT, corner.above());
 		});
-		helper.runAfterDelay(FUSE + 1, () -> {
+		helper.runAfterDelay(FUSE, () -> {
 			helper.assertBlockNotPresent(NetherOre.COAL.block(), corner);
 			helper.assertBlockNotPresent(Blocks.DIRT, corner.above());
+			clear(helper);
+			helper.succeed();
+		});
+	}
+
+	/** The fuse belongs to a position, so a moved ore needs a new one or it would smoke for ever. */
+	@GameTest(maxTicks = 200)
+	public void anArmedOreMovedByAPistonStillExplodes(GameTestHelper helper) {
+		BlockPos piston = CENTER.west(2);
+		helper.setBlock(piston, Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+		helper.setBlock(piston.east(), ARMED);
+
+		helper.runAfterDelay(40, () -> helper.setBlock(piston.west(), Blocks.REDSTONE_BLOCK));
+		helper.runAfterDelay(50, () -> helper.assertBlockProperty(CENTER, NetherOreBlock.ARMED, true));
+		helper.runAfterDelay(50 + FUSE, () -> {
+			helper.assertBlockNotPresent(NetherOre.COAL.block(), CENTER);
 			clear(helper);
 			helper.succeed();
 		});
