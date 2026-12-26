@@ -31,26 +31,26 @@ import tekkit.netherores.NetherOre;
  */
 public class GenerationGameTest {
 	/** Chunks along each side of the square that is counted. */
-	private static final int SIZE = 10;
+	private static final int SIZE = 16;
 	private static final int HEIGHT = 128;
 
 	/**
 	 * What the spec asks for.
 	 *
-	 * @param blocks how many blocks a vein has in solid netherrack, on average. Worked out by running the original's
-	 *               formula 20,000 times. Lapis is so low because most veins of size 3 miss every block.
+	 * @param blocks how many blocks a vein of the spec's size has in solid netherrack, on average. Worked out by running
+	 *               Minecraft's formula 20,000 times. Lapis is so low because most veins of size 3 miss every block.
 	 */
 	private record Veins(NetherOre ore, int perChunk, double blocks, int top) {
 	}
 
 	private static final List<Veins> SPEC = List.of(
-			new Veins(NetherOre.COAL, 24, 11.98, 127),
-			new Veins(NetherOre.DIAMOND, 3, 5.78, 31),
-			new Veins(NetherOre.GOLD, 4, 9.00, 95),
-			new Veins(NetherOre.IRON, 8, 15.57, 95),
-			new Veins(NetherOre.LAPIS, 6, 0.45, 127),
-			new Veins(NetherOre.REDSTONE, 8, 7.16, 95),
-			new Veins(NetherOre.COPPER, 8, 15.57, 95));
+			new Veins(NetherOre.COAL, 24, 11.62, 127),
+			new Veins(NetherOre.DIAMOND, 3, 5.71, 31),
+			new Veins(NetherOre.GOLD, 4, 8.40, 95),
+			new Veins(NetherOre.IRON, 8, 15.28, 95),
+			new Veins(NetherOre.LAPIS, 6, 0.46, 127),
+			new Veins(NetherOre.REDSTONE, 8, 6.78, 95),
+			new Veins(NetherOre.COPPER, 8, 15.28, 95));
 
 	/** Caves and other blocks leave less room for ores, so this only expects ores where there was netherrack. */
 	@GameTest(maxTicks = 400)
@@ -68,14 +68,11 @@ public class GenerationGameTest {
 		for (Veins veins : SPEC) {
 			int[] found = ores[veins.ore().ordinal()];
 			int quarter = (veins.top() + 1) / 4;
-			compare(helper, veins, found, room, 0, veins.top() + 1, 0.12);
+			compare(helper, veins, found, room, 0, veins.top() + 1);
 
-			// Quarters show whether the heights are spread evenly. They vary more, because they hold fewer veins.
-			// Lapis has only about 50 blocks in each, so chance alone often moves it by a third.
-			double tolerance = veins.ore() == NetherOre.LAPIS ? 0.7 : 0.35;
-
+			// Quarters show whether the heights are spread evenly.
 			for (int from = 0; from <= veins.top(); from += quarter) {
-				compare(helper, veins, found, room, from, from + quarter, tolerance);
+				compare(helper, veins, found, room, from, from + quarter);
 			}
 
 			for (int y = veins.top() + 3; y < HEIGHT; y++) {
@@ -107,15 +104,19 @@ public class GenerationGameTest {
 		}
 	}
 
-	private static void compare(GameTestHelper helper, Veins veins, int[] found, int[] room, int from, int to, double tolerance) {
+	private static void compare(GameTestHelper helper, Veins veins, int[] found, int[] room, int from, int to) {
 		double density = veins.perChunk() * veins.blocks() / ((veins.top() + 1) * 256);
 		double expected = 0;
 		int actual = 0;
 
-		for (int y = from; y < to; y++) {
+		// The middle of a vein is on average one block below where it starts.
+		for (int y = Math.max(from - 1, 0); y < to - 1; y++) {
 			expected += room[y] * density;
 			actual += found[y];
 		}
+
+		// Four times what chance alone does to this many veins, and a little for veins that overlap.
+		double tolerance = 0.04 + 4 * Math.sqrt(Math.max(veins.blocks(), 1.6) / expected);
 
 		helper.assertValueInBetween(1 - tolerance, actual / expected, 1 + tolerance, "share of the expected " + veins.ore() + " from height " + from + " to " + (to - 1));
 	}
