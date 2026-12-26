@@ -5,6 +5,8 @@ Tin generates and smelts only when another mod supplies tin ore.
 - Look for any item in `c:ores/tin`. If there is one, add tin to the Nether and smelt it into that ore.
 - If several mods supply tin, always choose the same one.
 
-**Server tests:** without tin, none generates and it does not smelt. With a test-only tin ore, both work.
+Item tags are ready before a world is, so they can decide what generates. They are not ready while recipes load, so the recipe looks up its result when it is used. After `/reload`, smelting follows the tag at once and generation follows at the next start.
 
-**To settle:** how to decide this from data files. The tag may load too late to control generation.
+**Server tests:** a test-only data pack calls iron ore tin ore. Tin generates in the amounts of the spec and smelts. One ore is chosen from several, never our own.
+
+**Client tests:** without that pack, no tin generates and it does not smelt.

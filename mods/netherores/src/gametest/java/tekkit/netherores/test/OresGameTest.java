@@ -38,7 +38,7 @@ public class OresGameTest {
 		return new Expected(Items.IRON_PICKAXE, Items.STONE_PICKAXE, smeltsInto, count);
 	}
 
-	/** Tin does not smelt until another mod supplies tin ore. */
+	/** Tin smelts into the pretend tin ore of {@link PretendTin}. */
 	private static final Map<NetherOre, Expected> SPEC = Map.of(
 			NetherOre.COAL, stone(Items.COAL, 1),
 			NetherOre.DIAMOND, iron(Items.DIAMOND, 1),
@@ -47,7 +47,7 @@ public class OresGameTest {
 			NetherOre.LAPIS, iron(Items.LAPIS_LAZULI, 8),
 			NetherOre.REDSTONE, iron(Items.REDSTONE, 6),
 			NetherOre.COPPER, stone(Items.COPPER_ORE, 1),
-			NetherOre.TIN, stone(Items.AIR, 0));
+			NetherOre.TIN, stone(Items.IRON_ORE, 1));
 
 	@GameTest
 	public void rightPickaxeDropsTheOre(GameTestHelper helper) {
@@ -89,11 +89,6 @@ public class OresGameTest {
 			Expected expected = SPEC.get(ore);
 			SingleRecipeInput input = new SingleRecipeInput(new ItemStack(ore));
 			var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING, input, helper.getLevel());
-
-			if (expected.count() == 0) {
-				helper.assertTrue(recipe.isEmpty(), ore + " should not smelt yet");
-				continue;
-			}
 
 			helper.assertTrue(recipe.isPresent(), ore + " should smelt");
 			ItemStack result = recipe.get().value().assemble(input);
