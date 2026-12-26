@@ -34,6 +34,11 @@ tasks.matching { it.name == 'runGameTest' }.configureEach {
 	dependsOn deleteTestWorld
 }
 
+// Games started together must not unpack their native libraries into the same folder. One can crash reading a file the other is still writing.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	systemProperty 'org.lwjgl.system.SharedLibraryExtractPath', layout.buildDirectory.dir('natives').get().asFile.path
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${loader_version}"
