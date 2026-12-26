@@ -6,5 +6,9 @@
 	"block.netherores.nether_lapis_ore": "Nether Lapis Lazuli",
 	"block.netherores.nether_redstone_ore": "Nether Redstone Ore",
 	"block.netherores.nether_copper_ore": "Nether Copper Ore",
-	"block.netherores.nether_tin_ore": "Nether Tin Ore"
+	"block.netherores.nether_tin_ore": "Nether Tin Ore",
+	"gamerule.netherores.explosion_power": "Nether ore explosion power",
+	"gamerule.netherores.explosion_power.description": "A creeper is 3 and TNT is 4",
+	"gamerule.netherores.arming_tries": "Nether ore arming tries",
+	"gamerule.netherores.arming_tries.description": "How often a removed nether ore looks for another one to arm. 0 turns explosions off"
 }

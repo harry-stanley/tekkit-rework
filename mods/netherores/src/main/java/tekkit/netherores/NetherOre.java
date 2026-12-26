@@ -23,7 +23,7 @@ public enum NetherOre implements ItemLike {
 	private static final float BLAST_RESISTANCE = 0.6F;
 
 	private final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, NetherOres.id("nether_" + name().toLowerCase(Locale.ROOT) + "_ore"));
-	private final Block block = new Block(BlockBehaviour.Properties.of()
+	private final Block block = new NetherOreBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.NETHER)
 			.instrument(NoteBlockInstrument.BASEDRUM)
 			.requiresCorrectToolForDrops()

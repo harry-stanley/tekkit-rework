@@ -3,12 +3,27 @@ package tekkit.netherores;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 
 public class NetherOres implements ModInitializer {
 	public static final String ID = "netherores";
+
+	/** A creeper is 3 and TNT is 4. */
+	public static final GameRule<Integer> EXPLOSION_POWER = GameRuleBuilder.forInteger(2)
+			.range(1, 100)
+			.category(GameRuleCategory.UPDATES)
+			.buildAndRegister(id("explosion_power"));
+
+	/** How often a removed ore looks for another to arm. 0 turns explosions off. */
+	public static final GameRule<Integer> ARMING_TRIES = GameRuleBuilder.forInteger(3)
+			.range(0, 100)
+			.category(GameRuleCategory.UPDATES)
+			.buildAndRegister(id("arming_tries"));
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(ID, path);
