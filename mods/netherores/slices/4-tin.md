@@ -10,3 +10,9 @@ Item tags are ready before a world is, so they can decide what generates. They a
 **Server tests:** a test-only data pack calls iron ore tin ore. Tin generates in the amounts of the spec and smelts. One ore is chosen from several, never our own.
 
 **Client tests:** without that pack, no tin generates and it does not smelt.
+
+It was also tried once with Tech Reborn 6.3.0 in place of the test pack: tin generated and smelted into its tin ore.
+
+**Not tested:** `/reload`, a separate client on a dedicated server, and recipe viewers.
+
+**Known limit:** if `c:ores/tin` exists only as a Fabric tag alias, tin generates but does not smelt. The alias is applied after recipes load.

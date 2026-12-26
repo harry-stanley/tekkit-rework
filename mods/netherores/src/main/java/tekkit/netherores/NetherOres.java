@@ -11,6 +11,7 @@ import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 
 public class NetherOres implements ModInitializer {
 	public static final String ID = "netherores";
@@ -39,6 +40,8 @@ public class NetherOres implements ModInitializer {
 		}
 
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("tin_smelting"), TinSmeltingRecipe.SERIALIZER);
+		// So recipe viewers on the client can show it.
+		RecipeSynchronization.synchronizeRecipeSerializer(TinSmeltingRecipe.SERIALIZER);
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
 				.register(output -> output.insertAfter(Items.NETHER_QUARTZ_ORE, NetherOre.values()));
