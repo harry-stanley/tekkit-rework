@@ -31,7 +31,6 @@ public class OresClientGameTest implements FabricClientGameTest {
 	private static final Map<NetherOre, String> NAMES = Map.of(
 			NetherOre.COAL, "Nether Coal",
 			NetherOre.DIAMOND, "Nether Diamond",
-			NetherOre.GOLD, "Nether Gold Ore",
 			NetherOre.IRON, "Nether Iron Ore",
 			NetherOre.LAPIS, "Nether Lapis Lazuli",
 			NetherOre.REDSTONE, "Nether Redstone Ore",
@@ -45,16 +44,18 @@ public class OresClientGameTest implements FabricClientGameTest {
 			BlockPos feet = context.computeOnClient(client -> client.player.blockPosition());
 			server.runCommand("time set noon");
 
-			// Two rows of four, with plain netherrack beside them to compare.
-			BlockPos corner = feet.offset(-2, 0, -4);
+			// Two rows in a wall of netherrack, with Minecraft's own nether ores on the right to compare.
+			BlockPos corner = feet.offset(-2, 1, -4);
+			server.runCommand("fill " + at(corner.offset(-2, -1, 0)) + " " + at(corner.offset(6, 2, 0)) + " minecraft:netherrack");
+			server.runCommand("setblock " + at(corner.offset(4, 1, 0)) + " minecraft:nether_gold_ore");
+			server.runCommand("setblock " + at(corner.offset(4, 0, 0)) + " minecraft:nether_quartz_ore");
 
 			for (NetherOre ore : NetherOre.values()) {
 				BlockPos pos = corner.offset(ore.ordinal() % 4, 1 - ore.ordinal() / 4, 0);
 				server.runCommand("setblock " + at(pos) + " " + id(ore));
 			}
 
-			server.runCommand("fill " + at(corner.offset(4, 0, 0)) + " " + at(corner.offset(4, 1, 0)) + " minecraft:netherrack");
-			context.waitFor(client -> client.level.getBlockState(corner).is(NetherOre.LAPIS.block()));
+			context.waitFor(client -> client.level.getBlockState(corner).is(NetherOre.REDSTONE.block()));
 			context.getInput().lookAt(corner.offset(2, 0, 0));
 			singleplayer.getConnection().waitForChunksRender();
 			context.takeScreenshot("ores_in_world");

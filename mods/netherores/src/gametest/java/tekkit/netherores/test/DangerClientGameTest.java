@@ -47,19 +47,19 @@ public class DangerClientGameTest implements FabricClientGameTest {
 
 			// A wall of netherrack with the ore in the middle. The hole beside it is where ores are removed until it is armed.
 			server.runCommand("fill " + at(armed.offset(-4, -1, -1)) + " " + at(armed.offset(4, 3, 0)) + " minecraft:netherrack");
-			server.runCommand("setblock " + at(armed) + " " + id(NetherOre.GOLD));
+			server.runCommand("setblock " + at(armed) + " " + id(NetherOre.COPPER));
 			singleplayer.getServer().runOnServer(minecraft -> {
 				var level = singleplayer.getConnection().getServerLevel();
 				BlockPos corner = armed.offset(1, 1, -1);
 
 				while (!level.getBlockState(armed).getValue(NetherOreBlock.ARMED)) {
-					level.setBlockAndUpdate(corner, NetherOre.GOLD.block().defaultBlockState());
+					level.setBlockAndUpdate(corner, NetherOre.COPPER.block().defaultBlockState());
 					level.removeBlock(corner, false);
 				}
 			});
 
 			context.getInput().lookAt(armed);
-			context.waitFor(client -> client.level.getBlockState(armed) == NetherOre.GOLD.block().defaultBlockState().setValue(NetherOreBlock.ARMED, true));
+			context.waitFor(client -> client.level.getBlockState(armed) == NetherOre.COPPER.block().defaultBlockState().setValue(NetherOreBlock.ARMED, true));
 			context.waitTicks(30);
 			context.takeScreenshot("armed_ore_smoking");
 		}
@@ -67,7 +67,7 @@ public class DangerClientGameTest implements FabricClientGameTest {
 		// The fuse has about 40 ticks left and must carry on in the loaded world.
 		try (TestSingleplayerContext singleplayer = save.open()) {
 			TestServerContext server = singleplayer.getServer();
-			BlockState ore = NetherOre.GOLD.block().defaultBlockState().setValue(NetherOreBlock.ARMED, true);
+			BlockState ore = NetherOre.COPPER.block().defaultBlockState().setValue(NetherOreBlock.ARMED, true);
 			check(server.computeOnServer(minecraft -> singleplayer.getConnection().getServerLevel().getBlockState(armed) == ore), "The ore should still be armed after loading");
 			server.waitFor(minecraft -> !singleplayer.getConnection().getServerLevel().getBlockState(armed).is(ore.getBlock()), 75);
 			check(server.computeOnServer(minecraft -> !singleplayer.getConnection().getServerLevel().getBlockState(armed.above()).is(Blocks.NETHERRACK)), "The explosion should leave a hole");

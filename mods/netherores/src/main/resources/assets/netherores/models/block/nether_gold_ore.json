@@ -1,6 +1,0 @@
-{
-	"parent": "netherores:block/nether_ore",
-	"textures": {
-		"ore": "netherores:block/nether_gold_ore"
-	}
-}
