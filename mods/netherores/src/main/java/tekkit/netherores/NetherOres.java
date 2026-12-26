@@ -13,9 +13,9 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 public class NetherOres implements ModInitializer {
 	public static final String ID = "netherores";
 
-	/** A creeper is 3 and TNT is 4. */
+	/** A creeper is 3 and TNT is 4. Much more than 10 could freeze a server once blasts chain. */
 	public static final GameRule<Integer> EXPLOSION_POWER = GameRuleBuilder.forInteger(2)
-			.range(1, 100)
+			.range(1, 10)
 			.category(GameRuleCategory.UPDATES)
 			.buildAndRegister(id("explosion_power"));
 

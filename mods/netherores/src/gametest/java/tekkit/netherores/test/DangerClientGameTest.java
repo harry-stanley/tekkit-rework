@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRule;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -65,7 +66,11 @@ public class DangerClientGameTest implements FabricClientGameTest {
 
 		// The fuse has about 40 ticks left and must carry on in the loaded world.
 		try (TestSingleplayerContext singleplayer = save.open()) {
-			context.waitFor(client -> client.level.getBlockState(armed).isAir() || client.level.getBlockState(armed).is(Blocks.FIRE), 200);
+			TestServerContext server = singleplayer.getServer();
+			BlockState ore = NetherOre.GOLD.block().defaultBlockState().setValue(NetherOreBlock.ARMED, true);
+			check(server.computeOnServer(minecraft -> singleplayer.getConnection().getServerLevel().getBlockState(armed) == ore), "The ore should still be armed after loading");
+			server.waitFor(minecraft -> !singleplayer.getConnection().getServerLevel().getBlockState(armed).is(ore.getBlock()), 75);
+			check(server.computeOnServer(minecraft -> !singleplayer.getConnection().getServerLevel().getBlockState(armed.above()).is(Blocks.NETHERRACK)), "The explosion should leave a hole");
 			context.waitTicks(3);
 			context.takeScreenshot("exploding");
 			context.waitTicks(40);
