@@ -24,7 +24,7 @@ Eight ores in netherrack. All have hardness 5, need a pickaxe, sound like stone 
 
 ## Danger
 
-**Angry pigmen.** When a player mines an ore and it drops, every zombie pigman in a box reaching 32 blocks from the ore in each direction becomes angry with that player. Each of them also alerts pigmen within 32 blocks of itself. Mining in creative mode, or with the wrong tool, angers nobody.
+**Angry pigmen.** When a player mines an ore and it drops, every zombie pigman in a box reaching 32 blocks from the ore in each direction is hit by that player for 0 damage: it flinches, is knocked back and becomes angry. Each of them also angers pigmen within 32 blocks of itself, without hitting them. Mining in creative mode, or with the wrong tool, angers nobody.
 
 **Arming.** Whenever an ore is removed, for any reason, it looks for another ore to arm:
 
@@ -34,10 +34,11 @@ Eight ores in netherrack. All have hardness 5, need a pickaxe, sound like stone 
 
 So one removed ore arms at most one other. With ores at all 8 corners the chance is 65%, and with one ore at one corner it is 11%. The original comments say "adjacent" and "will not stop at arming only one". The code did neither.
 
-**Exploding.** An armed ore gives off smoke from its open faces. After 75 ticks (3.75 seconds) it explodes with power 2, starting fires. A creeper is 3 and TNT is 4. Blocks broken by the blast have a 30% chance to drop.
+**Exploding.** An armed ore gives off smoke from its open faces, except the bottom one. After 75 ticks (3.75 seconds) it explodes with power 2, starting fires. A creeper is 3 and TNT is 4. Blocks broken by the blast have a 30% chance to drop.
 
 - Ores destroyed by a blast can arm others, so explosions chain.
 - Mining an armed ore in time stops it exploding and drops the normal ore. That removal can arm another ore.
+- Any pickaxe could probably mine an armed ore, because pickaxe levels were only set for unarmed ones. This comes from memory of how Forge worked then, not from its source.
 - An armed ore stays armed when the world is saved and loaded.
 
 ## Generation
@@ -55,7 +56,7 @@ In every Nether chunk, replacing only netherrack. Vein shape is the ordinary Min
 | Copper | 8 | 14 | 0 to 95 |
 | Tin | 8 | 14 | 0 to 95 |
 
-Heights are spread evenly.
+Height is where a vein starts, spread evenly. Its blocks can land a few above or below.
 
 ## Settings
 
@@ -74,4 +75,6 @@ Heights are spread evenly.
 | Copper needs another mod | Copper always works | Minecraft has copper now |
 | Recipe settings | Recipe data files | Packs can switch them off without our code |
 | Textures | New ones | See [SOURCE.md](SOURCE.md) |
-| Tin's pickaxe level was only set while furnace recipes were on | Always set | A slip in the original |
+| With furnace recipes off, tin still smelted but lost its pickaxe level | Tin works like the others | Two lines were swapped in the original |
+| Armed ores could probably be mined with any pickaxe | Same level as unarmed | A slip in the original |
+| Own ore dictionary names, such as `oreNetherIron` | None yet | No current mod looks for them. The ores also stay out of the ordinary ore tags |

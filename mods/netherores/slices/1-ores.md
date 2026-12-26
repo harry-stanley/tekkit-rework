@@ -8,8 +8,8 @@ The eight blocks can be placed, mined and smelted.
 - Smelting for every ore except tin.
 - Tags: not in the ordinary ore tags such as `c:ores/iron`, so other mods' machines don't give the wrong amount.
 
-**Server tests:** each ore drops exactly one of itself, also with Fortune; each pickaxe level works and the one below drops nothing; each smelting result and count.
+**Server tests:** each ore drops exactly one of itself, also with Fortune; each pickaxe level works and the one below drops nothing; each smelting result and count; solid like netherrack; not in the ordinary ore tags.
 
-**Client tests:** all eight in a row, in the world and in the inventory; mine one and pick it up; smelt one in a furnace.
+**Client tests:** all eight side by side, in the world and in the inventory, with the right names; mine one and pick it up; smelt one in a furnace.
 
 **Left out:** tin smelting (slice 4).

@@ -1,11 +1,14 @@
 package tekkit.netherores.test;
 
+import java.util.Map;
+
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +25,19 @@ import tekkit.netherores.NetherOre;
 /** Plays the real client: look at the ores, carry them, mine one in survival, and smelt one. */
 @SuppressWarnings("UnstableApiUsage")
 public class OresClientGameTest implements FabricClientGameTest {
+	private static final int MENU_WIDTH = 176;
+	private static final int MENU_HEIGHT = 166;
+
+	private static final Map<NetherOre, String> NAMES = Map.of(
+			NetherOre.COAL, "Nether Coal",
+			NetherOre.DIAMOND, "Nether Diamond",
+			NetherOre.GOLD, "Nether Gold Ore",
+			NetherOre.IRON, "Nether Iron Ore",
+			NetherOre.LAPIS, "Nether Lapis Lazuli",
+			NetherOre.REDSTONE, "Nether Redstone Ore",
+			NetherOre.COPPER, "Nether Copper Ore",
+			NetherOre.TIN, "Nether Tin Ore");
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
@@ -45,7 +61,8 @@ public class OresClientGameTest implements FabricClientGameTest {
 
 			for (NetherOre ore : NetherOre.values()) {
 				server.runCommand("give @p " + id(ore));
-				check(!Component.translatable(ore.block().getDescriptionId()).getString().contains("netherores"), ore + " has no name");
+				String name = context.computeOnClient(client -> new ItemStack(ore).getHoverName().getString());
+				check(name.equals(NAMES.get(ore)), ore + " is called " + name);
 			}
 
 			context.runOnClient(client -> {
@@ -60,6 +77,7 @@ public class OresClientGameTest implements FabricClientGameTest {
 			context.waitFor(client -> client.player.getInventory().contains(new ItemStack(NetherOre.TIN)));
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitForScreen(InventoryScreen.class);
+			pointAtSlot(context, InventoryMenu.USE_ROW_SLOT_START + NetherOre.LAPIS.ordinal());
 			context.takeScreenshot("ores_in_inventory");
 			context.setScreen(() -> null);
 
@@ -85,6 +103,9 @@ public class OresClientGameTest implements FabricClientGameTest {
 		context.waitFor(client -> client.level.getBlockState(ore).isAir());
 		context.getInput().releaseKey(options -> options.keyAttack);
 
+		// Drops scatter, and about one in five lands out of reach.
+		singleplayer.getConnection().waitForServerboundPackets();
+		server.runCommand("tp @e[type=item] @p");
 		context.waitFor(client -> client.player.getInventory().contains(new ItemStack(NetherOre.DIAMOND)));
 		context.takeScreenshot("diamond_ore_picked_up");
 	}
@@ -109,6 +130,19 @@ public class OresClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("lapis_smelted");
 		check(result.is(Items.LAPIS_LAZULI) && result.getCount() == 8, "Expected 8 lapis lazuli, got " + result);
 		context.setScreen(() -> null);
+	}
+
+	/** Moves the real mouse cursor over a slot, so its name shows. */
+	private static void pointAtSlot(ClientGameTestContext context, int index) {
+		double[] cursor = context.computeOnClient(client -> {
+			Slot slot = client.player.containerMenu.getSlot(index);
+			double scale = client.getWindow().getGuiScale();
+			double left = (client.getWindow().getGuiScaledWidth() - MENU_WIDTH) / 2;
+			double top = (client.getWindow().getGuiScaledHeight() - MENU_HEIGHT) / 2;
+			return new double[] {(left + slot.x + 8) * scale, (top + slot.y + 8) * scale};
+		});
+		context.getInput().setCursorPos(cursor[0], cursor[1]);
+		context.waitTick();
 	}
 
 	private static String at(BlockPos pos) {

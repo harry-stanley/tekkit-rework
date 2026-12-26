@@ -30,7 +30,9 @@ public enum NetherOre implements ItemLike {
 			.strength(HARDNESS, BLAST_RESISTANCE)
 			.sound(BlockSoundSets.STONE)
 			.setId(key));
-	private final Item item = new BlockItem(block, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key.identifier())));
+	private final Item item = new BlockItem(block, new Item.Properties()
+			.useBlockDescriptionPrefix()
+			.setId(ResourceKey.create(Registries.ITEM, key.identifier())));
 
 	public Block block() {
 		return block;
