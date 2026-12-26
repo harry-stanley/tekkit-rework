@@ -46,7 +46,6 @@ public class GenerationGameTest {
 	private static final List<Veins> SPEC = List.of(
 			new Veins(NetherOre.COAL, 24, 11.62, 127),
 			new Veins(NetherOre.DIAMOND, 3, 5.71, 31),
-			new Veins(NetherOre.GOLD, 4, 8.40, 95),
 			new Veins(NetherOre.IRON, 8, 15.28, 95),
 			new Veins(NetherOre.LAPIS, 6, 0.46, 127),
 			new Veins(NetherOre.REDSTONE, 8, 6.78, 95),

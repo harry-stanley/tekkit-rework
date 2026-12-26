@@ -8,3 +8,5 @@
 | [4. Tin](4-tin.md) | 1, 3 | Done |
 
 **Left out of the mod for now:** macerator recipes, until there is a macerator.
+
+**Left out for good:** Nether Gold Ore, because Minecraft has its own. The slices were built with it and it was removed later.

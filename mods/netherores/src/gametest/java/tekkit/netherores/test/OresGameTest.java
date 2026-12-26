@@ -42,7 +42,6 @@ public class OresGameTest {
 	private static final Map<NetherOre, Expected> SPEC = Map.of(
 			NetherOre.COAL, stone(Items.COAL, 1),
 			NetherOre.DIAMOND, iron(Items.DIAMOND, 1),
-			NetherOre.GOLD, iron(Items.GOLD_ORE, 1),
 			NetherOre.IRON, stone(Items.IRON_ORE, 1),
 			NetherOre.LAPIS, iron(Items.LAPIS_LAZULI, 8),
 			NetherOre.REDSTONE, iron(Items.REDSTONE, 6),

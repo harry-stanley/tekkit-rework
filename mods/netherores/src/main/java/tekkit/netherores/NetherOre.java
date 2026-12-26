@@ -19,9 +19,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 
-/** The eight ores. Pickaxe levels, drops, smelting and veins are data files. */
+/** The ores. Gold is left to Minecraft's own nether gold ore. Pickaxe levels, drops, smelting and veins are data files. */
 public enum NetherOre implements ItemLike {
-	COAL, DIAMOND, GOLD, IRON, LAPIS, REDSTONE, COPPER, TIN;
+	COAL, DIAMOND, IRON, LAPIS, REDSTONE, COPPER, TIN;
 
 	private static final float HARDNESS = 5.0F;
 	private static final float BLAST_RESISTANCE = 0.6F;
