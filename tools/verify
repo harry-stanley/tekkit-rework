@@ -11,7 +11,13 @@ done
 server() { ./gradlew build --stacktrace; }
 
 client() {
-	xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClientGameTest --stacktrace
+	# Without a graphics card, Minecraft only starts if software Vulkan is allowed. Loom allows it only in CI.
+	export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Drenderpearl.vulkan.allowcpudevice=true"
+	# If the game can't start, it waits forever for a click on an error window nobody can see.
+	local status=0
+	timeout 15m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClientGameTest --stacktrace || status=$?
+	[[ $status != 124 ]] || echo "Client tests stopped after 15 minutes. Look for the first ERROR above." >&2
+	[[ $status == 0 ]] || return $status
 	echo "Screenshots:"
 	find . -path '*/build/run/clientGameTest/screenshots/*.png' | sort
 }
