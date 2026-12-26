@@ -1,6 +1,6 @@
 {
 	"parent": "netherores:block/nether_ore",
 	"textures": {
-		"ore": "netherores:block/nether_tin_ore"
+		"ore": "minecraft:block/gold_ore_as_tin_in_netherrack"
 	}
 }

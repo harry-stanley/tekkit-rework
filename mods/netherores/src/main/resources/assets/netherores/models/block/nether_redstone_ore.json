@@ -1,6 +1,6 @@
 {
 	"parent": "netherores:block/nether_ore",
 	"textures": {
-		"ore": "netherores:block/nether_redstone_ore"
+		"ore": "minecraft:block/redstone_ore_in_netherrack"
 	}
 }

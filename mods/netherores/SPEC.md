@@ -85,7 +85,7 @@ Lapis is much rarer than its numbers suggest. A vein this small usually misses e
 | Veins had up to 7% more blocks | Today's vein shape, same size numbers | Minecraft's own formula changed slightly |
 | Veins could not be changed | Data files | Packs can change or remove them |
 | Recipe settings | Recipe data files | Packs can switch them off without our code |
-| Textures | New ones | See [SOURCE.md](SOURCE.md) |
+| Textures | Made from today's overworld ores | They look like part of the game. With a resource pack that repaints ores, stone may show. See [SOURCE.md](SOURCE.md) |
 | With furnace recipes off, tin still smelted but lost its pickaxe level | Tin works like the others | Two lines were swapped in the original |
 | Armed ores could probably be mined with any pickaxe | Same level as unarmed | A slip in the original |
 | Own ore dictionary names, such as `oreNetherIron` | None yet | No current mod looks for them. The ores also stay out of the ordinary ore tags |
