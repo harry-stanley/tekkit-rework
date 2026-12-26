@@ -79,7 +79,8 @@ Lapis is much rarer than its numbers suggest. A vein this small usually misses e
 | Blocks broken by the blast drop 30% of the time | 50% at power 2, less at higher power | Today's rule for every explosion |
 | An armed ore moved by a piston probably never exploded | Its fuse starts again | It would smoke for ever |
 | Hitting a pigman never brought more | On Hard, about 1 in 20 pigmen can call another when hit, also by mining | That is how any hit works today |
-| All of the Nether was netherrack | Fewer ores in basalt deltas and soul sand valleys | Those have less netherrack to replace |
+| All of the Nether was netherrack | Far fewer ores in basalt deltas, a few less in soul sand valleys | Those have less netherrack to replace |
+| Veins had up to 7% more blocks | Today's vein shape, same size numbers | Minecraft's own formula changed slightly |
 | Veins could not be changed | Data files | Packs can change or remove them |
 | Recipe settings | Recipe data files | Packs can switch them off without our code |
 | Textures | New ones | See [SOURCE.md](SOURCE.md) |

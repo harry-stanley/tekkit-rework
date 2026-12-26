@@ -25,6 +25,15 @@ fabricApi {
 	}
 }
 
+// Test in a new world every time. Old chunks would hide changes to generation.
+def deleteTestWorld = tasks.register('deleteTestWorld', Delete) {
+	delete layout.buildDirectory.dir('run/gameTest/world')
+}
+
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+	dependsOn deleteTestWorld
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${loader_version}"

@@ -10,3 +10,5 @@ The ores appear in the Nether, except tin.
 **Client tests:** a Nether view with ores in sight.
 
 Basalt and soul sand areas have less netherrack, so they have fewer ores.
+
+**Not tested:** generating next to fortresses and bastions, because the test worlds have no structures. A mistake of about one vein in eight is too small for the amounts test to see.
