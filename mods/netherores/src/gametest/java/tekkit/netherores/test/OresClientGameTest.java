@@ -1,0 +1,127 @@
+package tekkit.netherores.test;
+
+import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import tekkit.netherores.NetherOre;
+
+/** Plays the real client: look at the ores, carry them, mine one in survival, and smelt one. */
+@SuppressWarnings("UnstableApiUsage")
+public class OresClientGameTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			TestServerContext server = singleplayer.getServer();
+			BlockPos feet = context.computeOnClient(client -> client.player.blockPosition());
+			server.runCommand("time set noon");
+
+			// Two rows of four, with plain netherrack beside them to compare.
+			BlockPos corner = feet.offset(-2, 0, -4);
+
+			for (NetherOre ore : NetherOre.values()) {
+				BlockPos pos = corner.offset(ore.ordinal() % 4, 1 - ore.ordinal() / 4, 0);
+				server.runCommand("setblock " + at(pos) + " " + id(ore));
+			}
+
+			server.runCommand("fill " + at(corner.offset(4, 0, 0)) + " " + at(corner.offset(4, 1, 0)) + " minecraft:netherrack");
+			context.waitFor(client -> client.level.getBlockState(corner).is(NetherOre.LAPIS.block()));
+			context.getInput().lookAt(corner.offset(2, 0, 0));
+			singleplayer.getConnection().waitForChunksRender();
+			context.takeScreenshot("ores_in_world");
+
+			for (NetherOre ore : NetherOre.values()) {
+				server.runCommand("give @p " + id(ore));
+				check(!Component.translatable(ore.block().getDescriptionId()).getString().contains("netherores"), ore + " has no name");
+			}
+
+			context.runOnClient(client -> {
+				CreativeModeTabs.tryRebuildTabContents(client.level.enabledFeatures(), false, client.level.registryAccess());
+				CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.NATURAL_BLOCKS);
+
+				for (NetherOre ore : NetherOre.values()) {
+					check(tab.contains(new ItemStack(ore)), ore + " is missing from the creative tab");
+				}
+			});
+
+			context.waitFor(client -> client.player.getInventory().contains(new ItemStack(NetherOre.TIN)));
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitForScreen(InventoryScreen.class);
+			context.takeScreenshot("ores_in_inventory");
+			context.setScreen(() -> null);
+
+			mineOne(context, singleplayer, feet);
+			smeltOne(context, singleplayer, feet);
+		}
+	}
+
+	/** Holds the mouse button until the ore breaks, then waits for the item to be picked up. */
+	private static void mineOne(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos feet) {
+		TestServerContext server = singleplayer.getServer();
+		BlockPos ore = feet.offset(0, 1, 1);
+		server.runCommand("clear @p");
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:iron_pickaxe");
+		server.runCommand("setblock " + at(ore) + " " + id(NetherOre.DIAMOND));
+		context.waitFor(client -> client.level.getBlockState(ore).is(NetherOre.DIAMOND.block()) && client.player.getMainHandItem().is(Items.IRON_PICKAXE));
+		context.getInput().lookAt(ore);
+		context.waitTick();
+
+		context.getInput().holdKey(options -> options.keyAttack);
+		context.waitTicks(10);
+		context.takeScreenshot("mining_diamond");
+		context.waitFor(client -> client.level.getBlockState(ore).isAir());
+		context.getInput().releaseKey(options -> options.keyAttack);
+
+		context.waitFor(client -> client.player.getInventory().contains(new ItemStack(NetherOre.DIAMOND)));
+		context.takeScreenshot("diamond_ore_picked_up");
+	}
+
+	/** Lapis, because one ore must become eight. */
+	private static void smeltOne(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos feet) {
+		TestServerContext server = singleplayer.getServer();
+		BlockPos furnace = feet.offset(0, 1, 2);
+		server.runCommand("setblock " + at(furnace) + " minecraft:furnace[facing=north]");
+		server.runCommand("item replace block " + at(furnace) + " container.0 with " + id(NetherOre.LAPIS));
+		server.runCommand("item replace block " + at(furnace) + " container.1 with minecraft:coal");
+		context.waitFor(client -> client.level.getBlockState(furnace).is(Blocks.FURNACE));
+		context.getInput().lookAt(furnace);
+		context.waitTick();
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitForScreen(FurnaceScreen.class);
+		context.waitTicks(60);
+		context.takeScreenshot("lapis_smelting");
+
+		context.waitFor(client -> !client.player.containerMenu.getSlot(AbstractFurnaceMenu.RESULT_SLOT).getItem().isEmpty(), 300);
+		ItemStack result = context.computeOnClient(client -> client.player.containerMenu.getSlot(AbstractFurnaceMenu.RESULT_SLOT).getItem().copy());
+		context.takeScreenshot("lapis_smelted");
+		check(result.is(Items.LAPIS_LAZULI) && result.getCount() == 8, "Expected 8 lapis lazuli, got " + result);
+		context.setScreen(() -> null);
+	}
+
+	private static String at(BlockPos pos) {
+		return "%d %d %d".formatted(pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	private static String id(NetherOre ore) {
+		return BuiltInRegistries.BLOCK.getKey(ore.block()).toString();
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) {
+			throw new AssertionError(message);
+		}
+	}
+}

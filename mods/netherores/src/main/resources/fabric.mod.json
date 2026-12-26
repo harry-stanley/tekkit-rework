@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "netherores",
+	"version": "${version}",
+	"name": "NetherOres",
+	"description": "Dangerous ores in the Nether. A port of the 2012 mod by armed_troop, TehKrush and the Technic team.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["tekkit.netherores.NetherOres"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

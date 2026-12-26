@@ -1,0 +1,33 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"netherrack": "minecraft:block/netherrack",
+		"particle": "minecraft:block/netherrack"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 0],
+			"to": [16, 16, 16],
+			"faces": {
+				"down": { "texture": "#netherrack", "cullface": "down" },
+				"up": { "texture": "#netherrack", "cullface": "up" },
+				"north": { "texture": "#netherrack", "cullface": "north" },
+				"south": { "texture": "#netherrack", "cullface": "south" },
+				"west": { "texture": "#netherrack", "cullface": "west" },
+				"east": { "texture": "#netherrack", "cullface": "east" }
+			}
+		},
+		{
+			"from": [0, 0, 0],
+			"to": [16, 16, 16],
+			"faces": {
+				"down": { "texture": "#ore", "cullface": "down" },
+				"up": { "texture": "#ore", "cullface": "up" },
+				"north": { "texture": "#ore", "cullface": "north" },
+				"south": { "texture": "#ore", "cullface": "south" },
+				"west": { "texture": "#ore", "cullface": "west" },
+				"east": { "texture": "#ore", "cullface": "east" }
+			}
+		}
+	]
+}

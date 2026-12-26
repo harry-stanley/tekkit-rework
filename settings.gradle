@@ -12,3 +12,9 @@ pluginManagement {
 rootProject.name = 'tekkit-rework'
 
 include 'smoke'
+
+// Every folder in mods/ is a project of its own.
+file('mods').eachDir { dir ->
+	include dir.name
+	project(":${dir.name}").projectDir = dir
+}
