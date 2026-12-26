@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "netherores_test",
+	"version": "1.0.0",
+	"name": "NetherOres: tests",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["tekkit.netherores.test.OresGameTest"],
+		"fabric-client-gametest": ["tekkit.netherores.test.OresClientGameTest"]
+	}
+}

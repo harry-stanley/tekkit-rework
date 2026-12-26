@@ -14,3 +14,5 @@ Mining an ore can anger pigmen and set off explosions.
 **Client tests:** an armed ore smoking; the crater and fire afterwards.
 
 **Playtest:** the sound, and whether there is time to run.
+
+**To settle:** blocks broken by the blast dropped 30% of the time. Today's rule depends on the power, which gives 50% at power 2. Slice 1 uses today's rule for the ores. Proposed: keep it.

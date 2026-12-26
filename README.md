@@ -2,7 +2,7 @@
 
 Bringing the Tekkit Classic mods to modern Minecraft (26.4.1, Fabric, Java 25), on top of **Trunnion**, a general library for tech mods.
 
-An unofficial fan project, not affiliated with Technic, Mojang or the original mod authors. Early days: so far there is only a test block that proves the build and test setup.
+An unofficial fan project, not affiliated with Technic, Mojang or the original mod authors. Early days: so far there are the ores of [NetherOres](mods/netherores/SPEC.md), which do not explode or generate yet, and a test block that proves the build and test setup.
 
 - [docs/PLAN.md](docs/PLAN.md): the mods, the order and the phases
 - [docs/WORKFLOW.md](docs/WORKFLOW.md): how a mod gets ported, and the rules for changes

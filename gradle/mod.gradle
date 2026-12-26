@@ -1,0 +1,50 @@
+// The build every mod shares. A mod's build.gradle sets modId, then applies this.
+apply plugin: 'net.fabricmc.fabric-loom'
+
+version = "${mod_version}+${minecraft_version}"
+
+base {
+	archivesName = "tekkit-${project.name}"
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"${modId}" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "${project.modId}_test"
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+jar {
+	from 'LICENSE'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
