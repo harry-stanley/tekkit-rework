@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Checks commit messages and authors. Usage: tools/check-commits <range>, e.g. origin/main..HEAD
+set -euo pipefail
+bad=0
+while read -r sha; do
+	msg=$(git log -1 --format=%B "$sha")
+	email=$(git log -1 --format=%ae "$sha")
+	if grep -qiE '^(co-authored-by|[a-z]+-session):|generated with ' <<<"$msg"; then
+		echo "$sha: remove co-author, session and 'generated with' lines from the message"; bad=1
+	fi
+	if [[ $email != *@users.noreply.github.com ]]; then
+		echo "$sha: author must use a GitHub noreply address, so nobody's email is published"; bad=1
+	fi
+done < <(git rev-list --no-merges "$1")
+[[ $bad == 0 ]] && echo "commits ok"
+exit $bad

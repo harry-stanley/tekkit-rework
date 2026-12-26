@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Checks that a Linux machine can build and run the game. Changes nothing except, behind a
+# proxy, adding the proxy to ~/.gradle/gradle.properties, because Java ignores HTTPS_PROXY.
+set -uo pipefail
+bad=0
+ok() { echo "ok    $1"; }
+no() { echo "FAIL  $1"; bad=1; }
+
+ls -d /usr/lib/jvm/*25* >/dev/null 2>&1 || java -version 2>&1 | grep -q '"25' && ok "Java 25" || no "Java 25 is not installed"
+command -v xvfb-run >/dev/null && ok "xvfb" || no "xvfb is not installed"
+ls /usr/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1 && ok "software Vulkan" || no "mesa-vulkan-drivers is not installed"
+
+while read -r url; do
+	code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url") || true
+	[[ $code =~ ^[23] ]] && ok "$url" || no "$url (HTTP $code)"
+done <<'URLS'
+https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml
+https://meta.fabricmc.net/v2/versions/loader
+https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+https://libraries.minecraft.net/com/mojang/brigadier/maven-metadata.xml
+https://services.gradle.org/versions/current
+https://repo.maven.apache.org/maven2/
+URLS
+
+proxy=${HTTPS_PROXY:-${https_proxy:-}}
+if [[ $proxy =~ ^https?://([^:/@]+):([0-9]+)/?$ ]]; then
+	props=${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties
+	if [[ ${JAVA_TOOL_OPTIONS:-} == *proxyHost* ]] || grep -qs proxyHost "$props"; then
+		ok "proxy already configured for Java"
+	else
+		mkdir -p "$(dirname "$props")"
+		printf '\nsystemProp.http%s.proxyHost=%s\nsystemProp.http%s.proxyPort=%s\n' s "${BASH_REMATCH[1]}" s "${BASH_REMATCH[2]}" \
+			'' "${BASH_REMATCH[1]}" '' "${BASH_REMATCH[2]}" >> "$props"
+		ok "added the proxy to $props"
+	fi
+elif [[ -n $proxy ]]; then
+	no "HTTPS_PROXY is set in a form this script does not handle (it may contain a login)"
+fi
+echo "CPUs: $(nproc), memory: $(free -h | awk '/^Mem/{print $2}'), free disk: $(df -h . | awk 'NR==2{print $4}')"
+exit $bad

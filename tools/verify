@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs the checks CI runs. Usage: tools/verify [server|client|all]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Minecraft needs Java 25. Use it if it is installed but not the default.
+for jdk in /usr/lib/jvm/java-25-openjdk-amd64 /usr/lib/jvm/java-25-openjdk; do
+	if [[ -z ${CI:-} && -d $jdk ]]; then export JAVA_HOME=$jdk; break; fi
+done
+
+server() { ./gradlew build --stacktrace; }
+
+client() {
+	xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClientGameTest --stacktrace
+	echo "Screenshots:"
+	find . -path '*/build/run/clientGameTest/screenshots/*.png' | sort
+}
+
+case "${1:-all}" in
+	server) server ;;
+	client) client ;;
+	all) server; client ;;
+	*) echo "usage: tools/verify [server|client|all]" >&2; exit 2 ;;
+esac

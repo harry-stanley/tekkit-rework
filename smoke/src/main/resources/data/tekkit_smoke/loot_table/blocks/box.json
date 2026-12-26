@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "tekkit_smoke:box" }],
+      "condition": { "type": "minecraft:survives_explosion" }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: commit messages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: tools/check-commits "$RANGE"
+        env:
+          # Pull requests: only their own commits. Otherwise: the whole history.
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}..HEAD', github.event.pull_request.base.sha) || 'HEAD' }}
+
+  build:
+    name: build and server tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+          cache: gradle
+      - run: tools/verify server
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: '**/build/libs/*.jar'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: server-test-logs
+          path: |
+            **/build/run/**/logs/
+            **/build/run/**/crash-reports/
+            **/build/reports/
+
+  client:
+    name: client tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+          cache: gradle
+      - run: sudo tools/setup-ubuntu.sh
+      - run: tools/verify client
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: '**/build/run/clientGameTest/screenshots/'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: client-test-logs
+          path: |
+            **/build/run/clientGameTest/logs/
+            **/build/run/clientGameTest/crash-reports/

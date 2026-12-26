@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "tekkit_smoke",
+	"version": "${version}",
+	"name": "Tekkit Rework Smoke Test",
+	"description": "One block with a menu. Proves that building, server tests and client tests work.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["tekkit.smoke.SmokeMod"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,47 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+version = "${mod_version}+${minecraft_version}"
+
+base {
+	archivesName = 'tekkit-smoke'
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"tekkit_smoke" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "tekkit_smoke_test"
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}

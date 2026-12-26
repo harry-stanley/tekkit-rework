@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "tekkit_smoke_test",
+	"version": "1.0.0",
+	"name": "Tekkit Rework Smoke Test: tests",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["tekkit.smoke.test.BoxGameTest"],
+		"fabric-client-gametest": ["tekkit.smoke.test.BoxClientGameTest"]
+	}
+}
